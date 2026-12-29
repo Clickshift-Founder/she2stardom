@@ -17,6 +17,7 @@
 - [ ] Test on a real low-end Android phone with a screen reader (TalkBack)
 
 ## Phase 2: Loans (planned, not built)
+The dashboard already shows a disabled **GET A LOAN · Coming soon** button (founder's request, 2026-12-29); replace it with the real flow.
 Members can request a loan once eligible (`loan_min_months` months in a row, default 6), naming referees from other members.
 - `loans` table: member, amount_kobo, purpose, tenor_months, status (requested → referees_confirmed → approved | rejected → disbursed → repaid),
   decided_by, reason, created_at, `source`.

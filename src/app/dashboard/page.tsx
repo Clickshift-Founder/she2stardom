@@ -65,6 +65,14 @@ export default async function Dashboard() {
             : <Link href="/pay" className="btn-primary btn-big text-2xl">PAY THIS MONTH</Link>}
       </div>
 
+      {/* Loans are phase 2 (ROADMAP.md): shown now so members know it is coming; nothing happens on tap. */}
+      <div className="mt-4">
+        <button type="button" disabled aria-disabled="true" aria-describedby="loan-soon" className="btn btn-big cursor-not-allowed border-2 border-dashed border-plum/50 bg-plum-tint text-plum-dark disabled:opacity-100">
+          GET A LOAN <span className="pill bg-gold text-ink">Coming soon</span>
+        </button>
+        <p id="loan-soon" className="mt-2 text-center muted">Loans will open here soon. Keep paying every month to become eligible.</p>
+      </div>
+
       <section className="mt-8" aria-labelledby="hist">
         <h2 id="hist" className="h2">My Payment History</h2>
         {d.payments.length === 0 ? <p className="mt-2 muted">No payments yet.</p> : (

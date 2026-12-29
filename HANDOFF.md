@@ -11,6 +11,8 @@ An end-to-end browser run at 390 px against a temporary Postgres passed every st
 - cash payment, add member (S2S-004), settings, announcement, in-app reminders, Excel export (200, .xlsx)
 - a member is kept out of /admin and the export (403); Reset PIN signs her out; admin PIN sign-in works; lockout after 5 tries
 
+Dashboard shows **GET A LOAN · Coming soon** (disabled) under the pay button, waiting for the founder's loan rules.
+
 ## Data received
 `DOB.xlsx` (kept in the founder's Downloads, never in git): **10 members, name + date of birth, no phone numbers.**
 The import needs a phone column. Dry run: `node scripts/import-members.mjs "C:\Users\User\Downloads\DOB.xlsx"`.
