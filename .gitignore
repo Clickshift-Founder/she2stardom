@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+# Member records (names, phones, dates of birth) never go in git: keep them outside the repo or in private/
+private/
+*.xlsx
+*.xls
+*.csv

@@ -1,0 +1,26 @@
+# Handoff
+
+**Last updated:** 2026-12-29 · `main`
+
+## State
+Phase 1 is built and tested locally (not deployed). Tests: `npm test` 6/6; type check and production build clean.
+An end-to-end browser run at 390 px against a temporary Postgres passed every step:
+- wrong date of birth refused; first sign-in → welcome → weak PIN refused → dashboard
+- wrong amount refused; receipt upload → Pending; second upload blocked
+- admin rejects with a reason → the member sees the reason → she re-uploads → admin approves → Paid, total and "1 month in a row"
+- cash payment, add member (S2S-004), settings, announcement, in-app reminders, Excel export (200, .xlsx)
+- a member is kept out of /admin and the export (403); Reset PIN signs her out; admin PIN sign-in works; lockout after 5 tries
+
+## Data received
+`DOB.xlsx` (kept in the founder's Downloads, never in git): **10 members, name + date of birth, no phone numbers.**
+The import needs a phone column. Dry run: `node scripts/import-members.mjs "C:\Users\User\Downloads\DOB.xlsx"`.
+
+## Next
+1. Get phone numbers (and plans) for the members; add a "Phone number" column to the sheet; import with `--apply`.
+2. Create the Neon database and Vercel project; set `DATABASE_URL` and `SESSION_SECRET`; `npm run migrate`.
+3. `node scripts/make-admin.mjs <admin phone> --name "…" --dob YYYY-MM-DD`; admin sets plans, bank account and due day in the app.
+4. Test on a real phone; then members sign in.
+
+## Open questions for the founder
+Plan amounts and names · bank account · due day (default 28) · who the admins are · insurance status wording · whether a
+member may pay for a missed earlier month herself (today: only the current month; the admin records others as cash).
