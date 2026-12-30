@@ -14,8 +14,12 @@ An end-to-end browser run at 390 px against a temporary Postgres passed every st
 Dashboard shows **GET A LOAN · Coming soon** (disabled) under the pay button, waiting for the founder's loan rules.
 
 ## Data received
-`DOB.xlsx` (kept in the founder's Downloads, never in git): **10 members, name + date of birth, no phone numbers.**
-The import needs a phone column. Dry run: `node scripts/import-members.mjs "C:\Users\User\Downloads\DOB.xlsx"`.
+`DOB.xlsx` (kept in the founder's Downloads, never in git): 10 members, name + date of birth, no phones. Emmanuel (2026-12-30): import
+them with stand-in numbers (`--fake-phones`: 0700 000 0001…0010); admins replace them in Members → Edit ("Real number needed").
+Main admin: the cooperative's founder, created with `scripts/make-admin.mjs` (her details are not kept in this repo).
+Test account (admin): phone 0700 000 1999, date of birth 1 Jan 2000 (`scripts/add-test-account.mjs`); deactivate before launch.
+Plans: waiting for the founder to confirm whether there are plans; today the admin assigns a plan to each member.
+Vercel runs `vercel-build` = migrate + build, so every deploy applies `db/schema.sql` (needs DATABASE_URL in Vercel).
 
 ## Next
 1. Get phone numbers (and plans) for the members; add a "Phone number" column to the sheet; import with `--apply`.

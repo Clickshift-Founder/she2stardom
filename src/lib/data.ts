@@ -8,8 +8,8 @@ export type PaymentRow = { id: number; month: string; amount_kobo: string; paid_
 export async function memberDashboard(memberId: number) {
   const s = await getSettings();
   const month = lagosMonth();
-  const m = await one<{ member_no: string; full_name: string; phone: string; shares_bought: boolean; insurance_status: string; business_type: string | null; photo_file_id: string | null; plan_name: string | null; plan_kobo: string | null }>(
-    `SELECT m.member_no, m.full_name, m.phone, m.shares_bought, m.insurance_status, m.business_type, m.photo_file_id, p.name AS plan_name, p.amount_kobo AS plan_kobo
+  const m = await one<{ member_no: string; full_name: string; phone: string; shares_bought: boolean; insurance_status: string; business_type: string | null; photo_file_id: string | null; joined_month: string; plan_name: string | null; plan_kobo: string | null }>(
+    `SELECT m.member_no, m.full_name, m.phone, m.shares_bought, m.insurance_status, m.business_type, m.photo_file_id, m.joined_month, p.name AS plan_name, p.amount_kobo AS plan_kobo
        FROM members m LEFT JOIN plans p ON p.id = m.plan_id WHERE m.id = $1`, [memberId]);
   const payments = await q<PaymentRow>(
     `SELECT id, month, amount_kobo, to_char(paid_on, 'YYYY-MM-DD') AS paid_on, method, status, receipt_no, reject_reason, created_at
@@ -24,7 +24,8 @@ export async function memberDashboard(memberId: number) {
     'SELECT id, title, body, created_at FROM announcements WHERE NOT hidden ORDER BY created_at DESC LIMIT 5');
   const messages = await q<{ id: number; kind: string; title: string; body: string; created_at: string; read_at: string | null }>(
     'SELECT id, kind, title, body, created_at, read_at FROM notifications WHERE member_id = $1 ORDER BY created_at DESC LIMIT 10', [memberId]);
-  return { s, month, m: m!, payments, total, status, lastRejected, streak, next, overdue: status !== 'paid' && next < new Date().toISOString().slice(0, 10),
+  return { s, month, m: m!, payments, total, status, lastRejected, streak, next, // never "Overdue" in the month she joined (she may have joined after the due day)
+    overdue: status !== 'paid' && month !== m!.joined_month && next < new Date().toISOString().slice(0, 10),
     eligible: streak >= s.loan_min_months, announcements, messages };
 }
 

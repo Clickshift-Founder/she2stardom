@@ -1,5 +1,5 @@
 import { q } from '@/lib/db';
-import { naira, displayPhone } from '@/lib/core';
+import { naira, displayPhone, isPlaceholderPhone } from '@/lib/core';
 import { addMember } from '../actions';
 import { Flash } from '@/components/Flash';
 import { DobFields } from '@/components/DobFields';
@@ -24,7 +24,7 @@ export default async function Members({ searchParams }: { searchParams: { msg?: 
             <tr key={r.id} className={r.active ? '' : 'opacity-60'}>
               <td>{r.member_no}</td>
               <td>{r.full_name}{r.role === 'admin' && <span className="ml-2 pill bg-gold text-ink">Admin</span>}{!r.active && <span className="ml-2 pill bg-ink/20">Deactivated</span>}</td>
-              <td>{displayPhone(r.phone)}</td><td>{r.plan_kobo ? naira(r.plan_kobo) : <span className="text-bad font-semibold">None</span>}</td>
+              <td>{isPlaceholderPhone(r.phone) ? <span className="font-semibold text-bad">Real number needed</span> : displayPhone(r.phone)}</td><td>{r.plan_kobo ? naira(r.plan_kobo) : <span className="text-bad font-semibold">None</span>}</td>
               <td>{r.pin_hash ? 'Yes (PIN set)' : 'Not yet'}</td>
               <td><a href={`/admin/members/${r.id}`} className="btn-secondary min-h-[44px] px-3 py-2 text-base">Edit</a></td>
             </tr>))}</tbody>
@@ -37,6 +37,7 @@ export default async function Members({ searchParams }: { searchParams: { msg?: 
         <form action={addMember} className="mt-4 space-y-4">
           <div><label className="label" htmlFor="full_name">Full name</label><input id="full_name" name="full_name" className="input" required /></div>
           <div><label className="label" htmlFor="phone">Phone number</label><input id="phone" name="phone" className="input" inputMode="tel" placeholder="0803 123 4567" required /></div>
+          <div><label className="label" htmlFor="email">Email (optional)</label><input id="email" name="email" type="email" className="input" /></div>
           <DobFields />
           <div><label className="label" htmlFor="plan_id">Monthly plan</label>
             <select id="plan_id" name="plan_id" className="input" defaultValue="">

@@ -4,12 +4,16 @@
 // Columns are found by their header (any order): a name column ("Full name…"), a phone column ("Phone…") and
 // "Date of Birth". Optional: "Plan" (an existing plan name). Rows without a valid phone are skipped and listed.
 // Existing phone numbers are left alone (re-running is safe).
+// --fake-phones: rows with no phone get a stand-in number (0700 000 0001, 0700 000 0002, …) that an admin replaces later in
+//   Members → Edit (the list shows "Real number needed"). A member with a stand-in number cannot sign in until then.
+//   A member already imported with a stand-in number is recognised by name + date of birth, so re-running adds no duplicates.
 import ExcelJS from 'exceljs';
 import pg from 'pg';
 import { loadEnv } from './env.mjs';
 
 const file = process.argv[2];
 const apply = process.argv.includes('--apply');
+const fakePhones = process.argv.includes('--fake-phones');
 if (!file) { console.error('Usage: node scripts/import-members.mjs <file.xlsx> [--apply]'); process.exit(1); }
 
 function phone(input) {
@@ -43,7 +47,7 @@ ws.getRow(1).eachCell((c, i) => {
   else if (/plan/.test(h) && !head.plan) head.plan = i;
 });
 if (!head.name || !head.dob) { console.error('The first row needs a name column and a "Date of Birth" column.'); process.exit(1); }
-if (!head.phone) console.log('No phone column found: every member needs a phone number to sign in. Add a "Phone number" column.');
+if (!head.phone && !fakePhones) console.log('No phone column found: every member needs a phone number to sign in. Add a "Phone number" column, or run with --fake-phones.');
 
 const rows = [], problems = [];
 ws.eachRow((row, r) => {
@@ -53,14 +57,14 @@ ws.eachRow((row, r) => {
   if (!name && !rawDob) return;
   const p = head.phone ? phone(text(row.getCell(head.phone).value)) : null;
   const d = dob(rawDob);
-  const why = [!name && 'no name', !p && 'no valid phone', !d && 'no valid date of birth'].filter(Boolean);
+  const why = [!name && 'no name', !p && !fakePhones && 'no valid phone', !d && 'no valid date of birth'].filter(Boolean);
   if (why.length) problems.push(`row ${r} (${name.split(' ')[0] || '?'}): ${why.join(', ')}`);
   else rows.push({ name, phone: p, dob: d, plan: head.plan ? text(row.getCell(head.plan).value) : '' });
 });
-console.log(`${rows.length} ready, ${problems.length} skipped.`);
+console.log(`${rows.length} ready, ${problems.length} skipped${fakePhones ? `, ${rows.filter((r) => !r.phone).length} will get a stand-in phone number` : ''}.`);
 for (const x of problems) console.log('  skipped ' + x);
 const seen = new Set();
-for (const r of rows) { if (seen.has(r.phone)) { console.error(`The same phone number appears twice (${r.name.split(' ')[0]}). Fix the sheet first.`); process.exit(1); } seen.add(r.phone); }
+for (const r of rows) { if (!r.phone) continue; if (seen.has(r.phone)) { console.error(`The same phone number appears twice (${r.name.split(' ')[0]}). Fix the sheet first.`); process.exit(1); } seen.add(r.phone); }
 if (!apply) { console.log(rows.length ? 'Nothing changed. Run again with --apply to add them.' : 'Nothing to add.'); process.exit(0); }
 
 loadEnv();
@@ -73,9 +77,14 @@ try {
   await c.query('LOCK TABLE members IN SHARE ROW EXCLUSIVE MODE');
   const plans = new Map((await c.query('SELECT id, lower(name) AS n FROM plans')).rows.map((p) => [p.n, p.id]));
   let n = (await c.query(`SELECT COALESCE(MAX(substring(member_no from '[0-9]+$')::int), 0) AS n FROM members`)).rows[0].n;
+  const PH = '2347000000';
+  let fake = Number((await c.query(`SELECT COALESCE(MAX(substring(phone from 11)::int), 0) AS n FROM members WHERE phone LIKE '${PH}%'`)).rows[0].n);
   for (const r of rows) {
-    const ex = await c.query('SELECT 1 FROM members WHERE phone = $1', [r.phone]);
+    const ex = r.phone
+      ? await c.query('SELECT 1 FROM members WHERE phone = $1', [r.phone])
+      : await c.query(`SELECT 1 FROM members WHERE lower(full_name) = lower($1) AND dob = $2`, [r.name, r.dob]);
     if (ex.rows.length) { existed++; continue; }
+    if (!r.phone) { fake++; r.phone = PH + String(fake).padStart(3, '0'); }
     n++;
     await c.query(`INSERT INTO members (member_no, full_name, phone, dob, plan_id, joined_month, created_at, updated_at, source) VALUES ($1,$2,$3,$4,$5,$6,$7,$7,'import')`,
       ['S2S-' + String(n).padStart(3, '0'), r.name, r.phone, r.dob, plans.get(r.plan.toLowerCase()) ?? null, month, Date.now()]);

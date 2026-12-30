@@ -10,6 +10,8 @@ import { logAdmin } from '@/lib/data';
 const back = (path: string, msg: string, err = false): never => redirect(`${path}${path.includes('?') ? '&' : '?'}${err ? 'err' : 'msg'}=${encodeURIComponent(msg)}`);
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const INSURANCE = ['Not enrolled', 'Pending', 'Active', 'Expired'];
+/** '' → null, a valid address → lower-cased, anything else → false. */
+const cleanEmail = (s: string): string | null | false => (!s ? null : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s.toLowerCase().slice(0, 120) : false);
 
 // ── Members ──
 export async function addMember(f: FormData) {
@@ -18,6 +20,8 @@ export async function addMember(f: FormData) {
   const phone = normalisePhone(str(f, 'phone'));
   const dob = readDob(f);
   const planId = Number(str(f, 'plan_id')) || null;
+  const email = cleanEmail(str(f, 'email'));
+  if (email === false) back('/admin/members', 'That email address does not look right.', true);
   if (name.length < 3) back('/admin/members', 'Enter her full name.', true);
   if (!phone) back('/admin/members', 'Enter a valid Nigerian phone number.', true);
   if (!dob) back('/admin/members', 'Enter her date of birth.', true);
@@ -28,8 +32,8 @@ export async function addMember(f: FormData) {
       const n = await c.query(`SELECT COALESCE(MAX(substring(member_no from '[0-9]+$')::int), 0) + 1 AS n FROM members`);
       no = memberNo(n.rows[0].n);
       const now = Date.now();
-      await c.query(`INSERT INTO members (member_no, full_name, phone, dob, plan_id, joined_month, created_at, updated_at, source) VALUES ($1,$2,$3,$4,$5,$6,$7,$7,'admin')`,
-        [no, name, phone, dob, planId, lagosMonth(), now]);
+      await c.query(`INSERT INTO members (member_no, full_name, phone, dob, plan_id, email, joined_month, created_at, updated_at, source) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8,'admin')`,
+        [no, name, phone, dob, planId, email || null, lagosMonth(), now]);
     });
   } catch (e) {
     if ((e as { code?: string }).code === '23505') back('/admin/members', 'A member with this phone number already exists.', true);
@@ -49,11 +53,13 @@ export async function updateMember(f: FormData) {
   const dob = readDob(f);
   const ins = str(f, 'insurance_status');
   const role = str(f, 'role') === 'admin' ? 'admin' : 'member';
+  const email = cleanEmail(str(f, 'email'));
+  if (email === false) back(path, 'That email address does not look right.', true);
   if (name.length < 3 || !phone || !dob || !INSURANCE.includes(ins)) back(path, 'Check the name, phone number, date of birth and insurance status.', true);
   if (id === admin.id && role !== 'admin') back(path, 'You cannot remove your own admin access.', true);
   try {
-    await q(`UPDATE members SET full_name=$1, phone=$2, dob=$3, plan_id=$4, shares_bought=$5, insurance_status=$6, business_type=$7, role=$8, updated_at=$9 WHERE id=$10`,
-      [name, phone, dob, Number(str(f, 'plan_id')) || null, f.get('shares_bought') === 'on', ins, str(f, 'business_type') || null, role, Date.now(), id]);
+    await q(`UPDATE members SET full_name=$1, phone=$2, dob=$3, plan_id=$4, shares_bought=$5, insurance_status=$6, business_type=$7, role=$8, email=$9, updated_at=$10 WHERE id=$11`,
+      [name, phone, dob, Number(str(f, 'plan_id')) || null, f.get('shares_bought') === 'on', ins, str(f, 'business_type') || null, role, email || null, Date.now(), id]);
   } catch (e) {
     if ((e as { code?: string }).code === '23505') back(path, 'Another member already has this phone number.', true);
     throw e;

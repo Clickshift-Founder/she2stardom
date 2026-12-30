@@ -11,7 +11,7 @@ export async function GET() {
   const me = await currentMember();
   if (!me || me.role !== 'admin' || !me.pin_hash) return new NextResponse('Not allowed', { status: 403 });
   const members = await q<Record<string, string | boolean | null>>(
-    `SELECT m.member_no, m.full_name, m.phone, m.business_type, p.name AS plan, p.amount_kobo, m.shares_bought, m.insurance_status, m.active, m.role, m.joined_month,
+    `SELECT m.member_no, m.full_name, m.phone, m.email, m.business_type, p.name AS plan, p.amount_kobo, m.shares_bought, m.insurance_status, m.active, m.role, m.joined_month,
             COALESCE((SELECT SUM(amount_kobo) FROM payments x WHERE x.member_id = m.id AND x.status = 'approved'), 0) AS total_kobo
        FROM members m LEFT JOIN plans p ON p.id = m.plan_id ORDER BY m.member_no`);
   const pays = await q<Record<string, string | null>>(
@@ -21,11 +21,11 @@ export async function GET() {
   wb.creator = 'She2Stardom Cooperative';
   const head = (ws: ExcelJS.Worksheet) => { ws.getRow(1).font = { bold: true }; ws.views = [{ state: 'frozen', ySplit: 1 }]; };
   const ms = wb.addWorksheet('Members');
-  ms.columns = [{ header: 'Member ID', key: 'id', width: 11 }, { header: 'Full name', key: 'name', width: 28 }, { header: 'Phone', key: 'phone', width: 16 },
+  ms.columns = [{ header: 'Member ID', key: 'id', width: 11 }, { header: 'Full name', key: 'name', width: 28 }, { header: 'Phone', key: 'phone', width: 16 }, { header: 'Email', key: 'email', width: 26 },
     { header: 'Business', key: 'biz', width: 20 }, { header: 'Plan', key: 'plan', width: 14 }, { header: 'Monthly (₦)', key: 'monthly', width: 13 },
     { header: 'Total contributed (₦)', key: 'total', width: 20 }, { header: 'Shares', key: 'shares', width: 11 }, { header: 'Health insurance', key: 'ins', width: 16 },
     { header: 'Status', key: 'status', width: 12 }, { header: 'Role', key: 'role', width: 9 }, { header: 'Joined', key: 'joined', width: 14 }];
-  for (const m of members) ms.addRow({ id: m.member_no, name: m.full_name, phone: displayPhone(String(m.phone)), biz: m.business_type || '', plan: m.plan || '',
+  for (const m of members) ms.addRow({ id: m.member_no, name: m.full_name, phone: displayPhone(String(m.phone)), email: m.email || '', biz: m.business_type || '', plan: m.plan || '',
     monthly: m.amount_kobo ? Number(m.amount_kobo) / 100 : null, total: Number(m.total_kobo) / 100, shares: m.shares_bought ? 'Bought' : 'Not bought',
     ins: m.insurance_status, status: m.active ? 'Active' : 'Deactivated', role: m.role, joined: monthLabel(String(m.joined_month)) });
   head(ms);

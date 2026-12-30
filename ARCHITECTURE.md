@@ -43,5 +43,9 @@ paid_on, method transfer|cash, status pending|approved|rejected, receipt_file_id
 
 - `npm run migrate`: apply the schema (safe to re-run).
 - `node scripts/import-members.mjs <sheet.xlsx> [--apply]`: import members (name, phone, date of birth, optional plan).
-- `node scripts/make-admin.mjs <phone> [--name … --dob YYYY-MM-DD]`: make or create an admin.
+- `node scripts/make-admin.mjs <phone> [--name … --dob YYYY-MM-DD --email …]`: make or create an admin.
+- `node scripts/import-members.mjs <sheet> --fake-phones --apply`: rows without a phone get stand-ins 0700 000 0001… (`isPlaceholderPhone`).
+- `node scripts/add-test-account.mjs`: test admin (0700 000 1999 / 1 Jan 2000); re-run resets its PIN.
+- `npm run vercel-build` (what Vercel runs): migrate, then build.
+- `src/app/error.tsx`: friendly error page instead of a blank one.
 - `npm test`: core rules. `npm run typecheck`. `npm run build`.

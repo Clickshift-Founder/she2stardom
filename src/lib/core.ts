@@ -10,6 +10,10 @@ export function normalisePhone(input: string): string | null {
   return '234' + d;
 }
 
+/** Stand-in numbers given to imported members who had no phone (0700 000 0001…); an admin replaces them. */
+export const PLACEHOLDER_PREFIX = '2347000000';
+export const isPlaceholderPhone = (p: string) => p.startsWith(PLACEHOLDER_PREFIX);
+
 /** 2348031234567 → 0803 123 4567 */
 export function displayPhone(p: string): string {
   const d = p.startsWith('234') ? '0' + p.slice(3) : p;

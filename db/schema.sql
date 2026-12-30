@@ -100,6 +100,9 @@ CREATE TABLE IF NOT EXISTS admin_actions (
   at         BIGINT NOT NULL
 );
 
+-- 2026-12-30: optional email (admins, the founder)
+ALTER TABLE members ADD COLUMN IF NOT EXISTS email TEXT;
+
 INSERT INTO settings (key, value) VALUES
   ('due_day', '28'), ('loan_min_months', '6'), ('help_whatsapp', '2348131500655'),
   ('bank_name', ''), ('account_name', ''), ('account_number', '')

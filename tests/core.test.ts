@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalisePhone, displayPhone, addMonths, dueDate, consecutiveMonths, monthStatus, parseNaira, naira, validDate, memberNo, receiptNo, sniffMime, lagosMonth } from '../src/lib/core.ts';
+import { isPlaceholderPhone, normalisePhone, displayPhone, addMonths, dueDate, consecutiveMonths, monthStatus, parseNaira, naira, validDate, memberNo, receiptNo, sniffMime, lagosMonth } from '../src/lib/core.ts';
 
 test('phones', () => {
   for (const p of ['08031234567', '8031234567', '+234 803 123 4567', '2348031234567', '23408031234567']) assert.equal(normalisePhone(p), '2348031234567');
   assert.equal(normalisePhone('12345'), null);
   assert.equal(normalisePhone('06031234567'), null);
   assert.equal(displayPhone('2348031234567'), '0803 123 4567');
+  assert.equal(isPlaceholderPhone(normalisePhone('0700 000 0007')!), true);
+  assert.equal(isPlaceholderPhone('2348031234567'), false);
 });
 test('months', () => {
   assert.equal(addMonths('2026-12', 1), '2027-01');

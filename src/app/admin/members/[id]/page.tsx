@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { one, q } from '@/lib/db';
-import { naira, monthLabel } from '@/lib/core';
+import { naira, monthLabel, isPlaceholderPhone } from '@/lib/core';
 import { updateMember, setActive, resetPin } from '../../actions';
 import { Flash } from '@/components/Flash';
 import { DobFields } from '@/components/DobFields';
@@ -9,8 +9,8 @@ const INSURANCE = ['Not enrolled', 'Pending', 'Active', 'Expired'];
 
 export default async function EditMember({ params, searchParams }: { params: { id: string }; searchParams: { msg?: string; err?: string } }) {
   const id = Number(params.id) || 0;
-  const m = await one<{ id: number; member_no: string; full_name: string; phone: string; dob: string; plan_id: number | null; shares_bought: boolean; insurance_status: string; business_type: string | null; role: string; active: boolean; pin_hash: string | null }>(
-    `SELECT id, member_no, full_name, phone, to_char(dob,'YYYY-MM-DD') AS dob, plan_id, shares_bought, insurance_status, business_type, role, active, pin_hash FROM members WHERE id = $1`, [id]);
+  const m = await one<{ id: number; member_no: string; full_name: string; phone: string; dob: string; plan_id: number | null; shares_bought: boolean; insurance_status: string; business_type: string | null; email: string | null; role: string; active: boolean; pin_hash: string | null }>(
+    `SELECT id, member_no, full_name, phone, to_char(dob,'YYYY-MM-DD') AS dob, plan_id, shares_bought, insurance_status, business_type, email, role, active, pin_hash FROM members WHERE id = $1`, [id]);
   if (!m) notFound();
   const [plans, pays] = await Promise.all([
     q<{ id: number; name: string; amount_kobo: string; active: boolean }>('SELECT id, name, amount_kobo, active FROM plans ORDER BY amount_kobo'),
@@ -26,7 +26,10 @@ export default async function EditMember({ params, searchParams }: { params: { i
         <form action={updateMember} className="card space-y-4">
           <input type="hidden" name="id" value={m.id} />
           <div><label className="label" htmlFor="full_name">Full name</label><input id="full_name" name="full_name" className="input" defaultValue={m.full_name} required /></div>
-          <div><label className="label" htmlFor="phone">Phone number</label><input id="phone" name="phone" className="input" defaultValue={'0' + m.phone.slice(3)} required /></div>
+          <div><label className="label" htmlFor="phone">Phone number</label>
+            {isPlaceholderPhone(m.phone) && <p className="alert-warn mb-2">This is a stand-in number. Replace it with her real phone number so she can sign in.</p>}
+            <input id="phone" name="phone" className="input" defaultValue={'0' + m.phone.slice(3)} required /></div>
+          <div><label className="label" htmlFor="email">Email (optional)</label><input id="email" name="email" type="email" className="input" defaultValue={m.email || ''} /></div>
           <DobFields value={m.dob} />
           <div><label className="label" htmlFor="plan_id">Monthly plan</label>
             <select id="plan_id" name="plan_id" className="input" defaultValue={m.plan_id ?? ''}>
