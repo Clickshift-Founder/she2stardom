@@ -24,7 +24,7 @@ export default async function LoginPage() {
           </a>
         )}
       </>}>
-      <LoginForm />
+      <LoginForm help={s.help_whatsapp} />
     </PublicShell>
   );
 }

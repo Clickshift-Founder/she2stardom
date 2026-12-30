@@ -33,6 +33,8 @@ share receipts in Receipts, take-a-unit-from-savings button, settings for fee/ac
 tracking from January 2027. Fixed the member search (its SQL placeholders were broken). End-to-end test passed on a test database.
 The migration runs on the next Vercel deploy (`vercel-build`); it fills the ₦2,000 fee and Moniepoint account only if not set.
 
+Sign-in (2026-12-30): a number not found offers Register to join and Speak to the admin on WhatsApp (message names the number typed); a pending registration or a deactivated account says so.
+
 ## Next
 1. Get phone numbers (and plans) for the members; add a "Phone number" column to the sheet; import with `--apply`.
 2. Create the Neon database and Vercel project; set `DATABASE_URL` and `SESSION_SECRET`; `npm run migrate`.

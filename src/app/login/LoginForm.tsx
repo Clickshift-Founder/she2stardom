@@ -1,14 +1,32 @@
 'use client';
 import { useFormState } from 'react-dom';
-import { Phone, KeyRound, CalendarHeart, AlertCircle } from 'lucide-react';
+import { Phone, KeyRound, CalendarHeart, AlertCircle, UserPlus, MessageCircleHeart, Clock3 } from 'lucide-react';
 import { loginStep, type LoginState } from './actions';
 import { Submit } from '@/components/Submit';
 import { DobFields } from '@/components/DobFields';
 
-export function LoginForm() {
+function waLink(phone: string, text: string) { return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`; }
+
+export function LoginForm({ help }: { help: string }) {
   const [s, action] = useFormState<LoginState, FormData>(loginStep, { step: 'phone' });
   return (
     <form action={action} className="space-y-5" noValidate>
+      {s.notFound && (
+        <div role="alert" className="rise space-y-4 rounded-3xl bg-blush p-5 ring-1 ring-berry/20">
+          {s.notFound === 'waiting' ? <>
+            <p className="flex gap-3 text-lg"><Clock3 className="mt-1 shrink-0 text-warn" size={22} /><span><strong>Your registration is waiting for confirmation.</strong> Once the admin confirms your registration fee, you can sign in with this number.</span></p>
+          </> : s.notFound === 'inactive' ? <>
+            <p className="flex gap-3 text-lg"><AlertCircle className="mt-1 shrink-0 text-bad" size={22} /><span><strong>This account is not active.</strong> Please speak to the admin.</span></p>
+          </> : <>
+            <p className="flex gap-3 text-lg"><AlertCircle className="mt-1 shrink-0 text-berry" size={22} /><span><strong>We could not find this number.</strong> New here? Register to join the cooperative.</span></p>
+            <a href="/join" className="btn-primary btn-big"><UserPlus size={22} /> Register to join</a>
+            <p className="pt-1 text-lg">Already a member, or coming back? Your number may be different in our records. Speak to the admin.</p>
+          </>}
+          {help && <a className="btn-secondary btn-big" target="_blank" rel="noopener noreferrer"
+            href={waLink(help, `Hello, I tried to sign in to the She2Stardom app with ${s.phone ? '0' + s.phone.slice(3) : 'my number'}, but it was not found. I am ${s.notFound === 'waiting' ? 'waiting for my registration to be confirmed' : 'an existing or returning member'}. My name is: `)}>
+            <MessageCircleHeart size={22} className="shrink-0" /> Speak to the admin on WhatsApp</a>}
+        </div>
+      )}
       {s.error && <p role="alert" className="alert-bad"><AlertCircle className="mt-0.5 shrink-0 text-bad" size={22} /> {s.error}</p>}
       <div>
         <label htmlFor="phone" className="label">Phone number</label>
