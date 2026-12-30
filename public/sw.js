@@ -1,6 +1,6 @@
 // She2Stardom service worker. Pages are always fetched fresh (they show money and personal data, never served stale);
 // if the phone is offline, a friendly offline page is shown. App files (/_next/static, icons) are cached for speed.
-const VERSION = 's2s-v1';
+const VERSION = 's2s-v2';
 const OFFLINE = '/offline.html';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll([OFFLINE, '/icons/icon-192.png'])).then(() => self.skipWaiting()));

@@ -35,3 +35,5 @@ Checked at 390 px and 1440 px against a test database; build clean.
 ## Open questions for the founder
 Plan amounts and names · bank account · due day (default 28) · who the admins are · insurance status wording · whether a
 member may pay for a missed earlier month herself (today: only the current month; the admin records others as cash).
+
+- 2026-12-30: no logo. The cooperative has none and wants the name only on the platform; the star mark was removed. App icons show "She2 Stardom" (favicon "S2S").

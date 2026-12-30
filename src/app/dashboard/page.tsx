@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import { Wallet, Gem, CalendarClock, Flame, HeartPulse, HandCoins, Megaphone, Bell, CheckCircle2, Clock3, XCircle, Receipt, Sparkles as SparkleIcon, ArrowRight, Lock } from 'lucide-react';
+import { Wallet, Gem, CalendarClock, Flame, HeartPulse, HandCoins, Megaphone, Bell, CheckCircle2, Clock3, XCircle, Receipt, ArrowRight, Lock } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { InstallApp } from '@/components/InstallApp';
 import { ProgressRing } from '@/components/ProgressRing';
-import { Sparkles } from '@/components/Logo';
 import { requireMember } from '@/lib/auth';
 import { memberDashboard } from '@/lib/data';
 import { naira, monthLabel } from '@/lib/core';
@@ -41,7 +40,6 @@ export default async function Dashboard() {
     <AppShell me={me}>
       {/* Hero: who she is, what she has saved, this month */}
       <section className="hero-bg rise relative overflow-hidden rounded-4xl p-6 text-white shadow-lift" aria-label="My savings">
-        <Sparkles className="pointer-events-none absolute -right-4 -top-2 h-24 w-40" />
         <p className="text-lg text-white/85">{greeting()},</p>
         <h1 className="font-display text-[2.1rem] leading-tight">{first}</h1>
         <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-base font-semibold ring-1 ring-white/25">Member ID <strong className="tracking-wide">{d.m.member_no}</strong></p>
@@ -134,7 +132,7 @@ export default async function Dashboard() {
       <section className="mt-8" aria-labelledby="hist">
         <h2 id="hist" className="h2 flex items-center gap-2"><Receipt className="text-berry" size={24} /> My Payment History</h2>
         {d.payments.length === 0 ? (
-          <div className="card-flat mt-3 flex items-center gap-3"><SparkleIcon className="text-gold" /> <p className="muted">No payments yet. Your first one will appear here.</p></div>
+          <div className="card-flat mt-3 flex items-center gap-3"><p className="muted">No payments yet. Your first one will appear here.</p></div>
         ) : (
           <ul className="mt-3 space-y-3">
             {d.payments.map((p) => (

@@ -1,4 +1,3 @@
-import { LogoMark, Sparkles } from './Logo';
 
 const PILLARS = ['Save', 'Access loans', 'Grow your business', 'Health insurance', 'Sisterhood'];
 
@@ -7,11 +6,9 @@ export function PublicShell({ title, intro, children, after }: { title: string; 
   return (
     <div className="min-h-screen soft-bg">
       <header className="hero-bg relative overflow-hidden pb-24 pt-safe text-white">
-        <Sparkles className="pointer-events-none absolute -right-6 top-4 h-28 w-48 opacity-90" />
         <div className="pointer-events-none absolute -left-16 bottom-0 h-48 w-48 rounded-full bg-rose/30 blur-3xl" aria-hidden="true" />
         <div className="relative mx-auto max-w-lg px-5 pt-8">
           <div className="flex items-center gap-3">
-            <LogoMark size={48} className="drop-shadow-lg" />
             <div>
               <p className="font-display text-2xl leading-none">She2Stardom</p>
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gold-light">Cooperative</p>

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LayoutDashboard, ReceiptText, Users, Banknote, BellRing, Megaphone, Layers, Settings, FileSpreadsheet, Menu, X, Home, LogOut } from 'lucide-react';
-import { LogoMark } from './Logo';
 
 const GROUPS = [
   { title: 'Money', links: [
@@ -75,7 +74,6 @@ export function AdminChrome({ pending, name, children }: { pending: number; name
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open]);
   const brand = (
     <Link href="/admin" className="flex items-center gap-2.5 text-white no-underline">
-      <LogoMark size={40} />
       <span className="leading-tight"><span className="block font-display text-xl">She2Stardom</span><span className="block text-xs font-bold uppercase tracking-[0.2em] text-gold-light">Admin console</span></span>
     </Link>
   );

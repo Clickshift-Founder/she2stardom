@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: 'By Women, For Women. Savings. Business Trainings. Loans. Health Insurance. Sisterhood.',
   applicationName: 'She2Stardom',
   appleWebApp: { capable: true, title: 'She2Stardom', statusBarStyle: 'black-translucent' },
-  icons: { icon: [{ url: '/icons/favicon-48.png', sizes: '48x48' }, { url: '/icons/icon.svg', type: 'image/svg+xml' }], apple: '/icons/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icons/favicon-48.png', sizes: '48x48' }], apple: '/icons/apple-touch-icon.png' },
   formatDetection: { telephone: false },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#4A1268' };
