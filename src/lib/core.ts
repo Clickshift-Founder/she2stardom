@@ -26,6 +26,15 @@ export function lagosMonth(ms: number = Date.now()): string {
   return `${parts.find((p) => p.type === 'year')!.value}-${parts.find((p) => p.type === 'month')!.value}`;
 }
 
+/** The cooperative starts tracking contributions in January 2027 (founder, 2026-12-30): nothing before it is due or shown. */
+export const START_MONTH = '2027-01';
+export const START_DATE = '2027-01-01';
+/** The month the app works in: this month in Lagos, but never before START_MONTH. */
+export function trackingMonth(ms: number = Date.now()): string {
+  const m = lagosMonth(ms);
+  return m < START_MONTH ? START_MONTH : m;
+}
+
 /** Today (YYYY-MM-DD) in Lagos time. */
 export function lagosDate(ms: number = Date.now()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
@@ -105,4 +114,34 @@ export function sniffMime(b: Uint8Array): 'image/jpeg' | 'image/png' | 'image/we
   if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'image/webp';
   if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'application/pdf';
   return null;
+}
+
+// ── Registration and shares (2026-12-30) ──
+export const RELATIONSHIPS = ['Mother', 'Daughter', 'Sister'] as const;
+export const ID_TYPES = ['National ID (NIN)', 'International passport', "Driver's licence", "Voter's card"] as const;
+export function regRef(id: number | string): string { return 'REG-' + String(id).padStart(4, '0'); }
+
+/** YYYY-MM-DD plus n calendar months (the 31st becomes the month's last day). */
+export function addMonthsToDate(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  const t = new Date(Date.UTC(y, m - 1 + n, Math.min(d, last)));
+  return t.toISOString().slice(0, 10);
+}
+
+/**
+ * Shares: every member must buy at least one unit. Buying at least one within `months` of joining earns the share-capital bonus;
+ * after that there is no bonus, and one unit is taken from her savings if she still has none.
+ */
+export function sharesStatus(o: { units: number; unitKobo: number; paidUnits: number; joinedOn: string; months: number; today: string }) {
+  const units = Math.max(1, o.units);
+  const deadline = addMonthsToDate(o.joinedOn, o.months);
+  const open = o.today <= deadline;
+  const remainingUnits = Math.max(0, units - o.paidUnits);
+  return {
+    units, totalKobo: units * o.unitKobo, paidUnits: o.paidUnits, paidKobo: o.paidUnits * o.unitKobo,
+    remainingUnits, remainingKobo: remainingUnits * o.unitKobo, deadline, open,
+    bonus: o.paidUnits > 0 && open ? 'on track' : o.paidUnits > 0 ? 'bought' : open ? 'not yet' : 'missed',
+    needsDeduction: !open && o.paidUnits === 0,
+  };
 }

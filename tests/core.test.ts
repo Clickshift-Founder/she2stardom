@@ -49,3 +49,24 @@ test('upload types', () => {
   assert.equal(sniffMime(new TextEncoder().encode('%PDF-1.7')), 'application/pdf');
   assert.equal(sniffMime(new TextEncoder().encode('<html>')), null);
 });
+
+import { addMonthsToDate, sharesStatus, regRef } from '../src/lib/core.ts';
+test('shares window and totals', () => {
+  assert.equal(addMonthsToDate('2026-08-31', 6), '2027-02-28');
+  assert.equal(addMonthsToDate('2026-12-30', 6), '2027-06-30');
+  const base = { units: 3, unitKobo: 1_000_000, joinedOn: '2026-12-30', months: 6 };
+  const a = sharesStatus({ ...base, paidUnits: 0, today: '2027-01-15' });
+  assert.equal(a.totalKobo, 3_000_000); assert.equal(a.remainingUnits, 3); assert.equal(a.open, true); assert.equal(a.needsDeduction, false);
+  const b = sharesStatus({ ...base, paidUnits: 0, today: '2027-07-01' });
+  assert.equal(b.open, false); assert.equal(b.needsDeduction, true); assert.equal(b.bonus, 'missed');
+  const c = sharesStatus({ ...base, paidUnits: 1, today: '2027-07-01' });
+  assert.equal(c.needsDeduction, false); assert.equal(c.remainingKobo, 2_000_000);
+  assert.equal(regRef(12), 'REG-0012');
+});
+
+import { trackingMonth, START_MONTH } from '../src/lib/core.ts';
+test('tracking starts January 2027', () => {
+  assert.equal(START_MONTH, '2027-01');
+  assert.equal(trackingMonth(Date.UTC(2026, 11, 30, 12)), '2027-01');
+  assert.equal(trackingMonth(Date.UTC(2027, 2, 5, 12)), '2027-03');
+});

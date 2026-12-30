@@ -2,14 +2,14 @@
 import { redirect } from 'next/navigation';
 import { tx, one } from '@/lib/db';
 import { requireMember } from '@/lib/auth';
-import { lagosMonth, lagosDate, parseNaira, validDate, naira } from '@/lib/core';
+import { trackingMonth, lagosDate, parseNaira, validDate, naira } from '@/lib/core';
 import { storeFile } from '@/lib/upload';
 
 export type PayState = { error?: string };
 
 export async function submitReceipt(_: PayState, f: FormData): Promise<PayState> {
   const me = await requireMember();
-  const month = lagosMonth();
+  const month = trackingMonth();
   const plan = await one<{ amount_kobo: string }>('SELECT p.amount_kobo FROM members m JOIN plans p ON p.id = m.plan_id WHERE m.id = $1', [me.id]);
   if (!plan) return { error: 'You have no monthly plan yet. Please contact the admin.' };
   const amount = parseNaira(String(f.get('amount') || ''));

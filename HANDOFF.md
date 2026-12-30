@@ -26,6 +26,13 @@ New look (plum/berry/rose/gold, serif headings, icons), phone tab bar, installab
 offline page, admin console with sidebar/drawer, collections chart, attention panel, activity log, member search and filters.
 Checked at 390 px and 1440 px against a test database; build clean.
 
+## 2026-12-30 registration and shares
+Public landing at `/`, registration form, fee page with WhatsApp receipt and Talk to a person, admin Registrations page, extra member
+details (address, next of kin, ID, shares) on the form and on Add/Edit member, shares card on the dashboard + `/shares` payment,
+share receipts in Receipts, take-a-unit-from-savings button, settings for fee/account/shares/constitution, Excel export updated,
+tracking from January 2027. Fixed the member search (its SQL placeholders were broken). End-to-end test passed on a test database.
+The migration runs on the next Vercel deploy (`vercel-build`); it fills the ₦2,000 fee and Moniepoint account only if not set.
+
 ## Next
 1. Get phone numbers (and plans) for the members; add a "Phone number" column to the sheet; import with `--apply`.
 2. Create the Neon database and Vercel project; set `DATABASE_URL` and `SESSION_SECRET`; `npm run migrate`.

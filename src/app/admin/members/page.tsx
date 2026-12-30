@@ -3,22 +3,26 @@ import { naira, displayPhone, isPlaceholderPhone } from '@/lib/core';
 import { addMember } from '../actions';
 import { Flash } from '@/components/Flash';
 import { DobFields } from '@/components/DobFields';
+import { MemberDetailsFields } from '@/components/MemberDetailsFields';
+import { getSettings } from '@/lib/settings';
 
 export default async function Members({ searchParams }: { searchParams: { msg?: string; err?: string; all?: string; q?: string; f?: string } }) {
   const showAll = searchParams.all === '1';
   const term = (searchParams.q || '').trim().slice(0, 60);
-  const filter = ['phone', 'plan', 'signin'].includes(searchParams.f || '') ? searchParams.f! : '';
+  const filter = ['phone', 'plan', 'signin', 'shares'].includes(searchParams.f || '') ? searchParams.f! : '';
   const where: string[] = [], args: unknown[] = [];
   if (!showAll) where.push('m.active');
-  if (term) { args.push('%' + term.replace(/[%_]/g, '') + '%'); where.push(`(m.full_name ILIKE ${args.length} OR m.member_no ILIKE ${args.length} OR m.phone LIKE ${args.length})`); }
+  if (term) { args.push('%' + term.replace(/[%_]/g, '') + '%'); where.push(`(m.full_name ILIKE $${args.length} OR m.member_no ILIKE $${args.length} OR m.phone LIKE $${args.length})`); }
   if (filter === 'phone') where.push("m.phone LIKE '2347000000%'");
   if (filter === 'plan') where.push('m.plan_id IS NULL');
   if (filter === 'signin') where.push('m.pin_hash IS NULL');
+  if (filter === 'shares') where.push(`NOT m.shares_bought AND NOT EXISTS (SELECT 1 FROM share_payments x WHERE x.member_id = m.id AND x.status = 'approved')`);
   const chip = (f: string, label: string) => {
     const p = new URLSearchParams(); if (term) p.set('q', term); if (showAll) p.set('all', '1'); if (f && f !== filter) p.set('f', f);
     const on = f === filter;
     return <a key={f || 'all'} href={`/admin/members?${p}`} aria-current={on ? 'true' : undefined} className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4 text-base font-bold no-underline ${on ? 'bg-plum text-white' : 'bg-white text-plum ring-1 ring-plum/15'}`}>{label}</a>;
   };
+  const s = await getSettings();
   const [rows, plans] = await Promise.all([
     q<{ id: number; member_no: string; full_name: string; phone: string; active: boolean; role: string; pin_hash: string | null; plan_kobo: string | null }>(
       `SELECT m.id, m.member_no, m.full_name, m.phone, m.active, m.role, m.pin_hash, p.amount_kobo AS plan_kobo FROM members m LEFT JOIN plans p ON p.id = m.plan_id
@@ -36,7 +40,7 @@ export default async function Members({ searchParams }: { searchParams: { msg?: 
         <button className="btn-primary btn-sm absolute right-1.5 top-1/2 -translate-y-1/2">Search</button>
       </form>
       <div className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none]"><div className="flex w-max gap-2 pb-1">
-        {chip('', 'Everyone')}{chip('phone', 'Real number needed')}{chip('plan', 'No plan')}{chip('signin', 'Not signed in')}
+        {chip('', 'Everyone')}{chip('phone', 'Real number needed')}{chip('plan', 'No plan')}{chip('signin', 'Not signed in')}{chip('shares', 'No shares')}
       </div></div>
       <p className="mt-3 text-base"><a href={showAll ? '/admin/members' : '/admin/members?all=1'}>{showAll ? 'Show active members only' : 'Show deactivated members too'}</a></p>
       {rows.length === 0 && <p className="card-flat mt-4 muted">No members match.</p>}
@@ -76,6 +80,8 @@ export default async function Members({ searchParams }: { searchParams: { msg?: 
               <option value="">No plan yet</option>
               {plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {naira(p.amount_kobo)}</option>)}
             </select></div>
+          <details className="rounded-2xl bg-lilac/60 p-4"><summary className="cursor-pointer text-lg font-bold text-plum">More details: address, next of kin, ID, shares</summary>
+            <div className="mt-4 space-y-4"><MemberDetailsFields unitNaira={naira(s.share_unit_kobo)} /></div></details>
           <button className="btn-primary btn-big">Add member</button>
         </form>
       </section>

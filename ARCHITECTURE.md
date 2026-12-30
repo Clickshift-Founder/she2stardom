@@ -7,6 +7,11 @@ signed httpOnly cookie session (`jose`, 30 days) · `bcryptjs` for PINs · `exce
 
 | Path | Who | What |
 |---|---|---|
+| `/` | anyone (signed in → `/dashboard`) | about the cooperative: benefits, plans, shares rule, how to join, constitution link, Join button |
+| `/join` | anyone | registration form (`join/JoinForm.tsx`, `join/actions.ts submitRegistration`) → `registrations` row |
+| `/join/done/[token]` | holder of the private link | registration fee + account, REG reference, Send receipt on WhatsApp, Talk to a person; shows confirmed/declined later |
+| `/shares` | member | pay for share units: account details + receipt upload → `share_payments` pending |
+| `/admin/registrations` | admin | pending registrations with photo and ID; choose plan, Confirm (creates the member) or Decline with reason |
 | `/login` | anyone | phone → PIN, or date of birth if she has no PIN yet (`login/actions.ts loginStep`) |
 | `/welcome` | signed in, no PIN or name unconfirmed | confirm name spelling + create PIN |
 | `/dashboard` | member | header, welcome + Member ID, 5 boxes (total, shares, this month, plan, next due), PAY THIS MONTH, new messages, history, progress to loan eligibility, benefits, announcements, WhatsApp help |
@@ -31,6 +36,13 @@ signed httpOnly cookie session (`jose`, 30 days) · `bcryptjs` for PINs · `exce
 - `src/lib/data.ts`: `memberDashboard`, `monthBoard`, `totals`, `logAdmin`. `src/lib/settings.ts`. `src/lib/upload.ts`: `storeFile`.
 - `src/app/admin/actions.ts`: every admin write (members, receipts, cash, reminders, announcements, plans, settings).
 - `src/components/`: `Brand`/`Shell`, `MemberNav`, `DobFields` (+ `readDob`), `CopyButton`, `Submit`, `Flash`, `compress.ts`.
+
+## Registration, shares, start month (2026-12-30)
+- Two ways in: admin adds a member, or the public form → admin confirms the registration fee → `approveRegistration` copies every detail into `members` (source `form`), gives the files to her, notifies her.
+- Member details added: city, country, street address, next of kin + relationship (Mother/Daughter/Sister), ID type/number/photo, share units, joined_on, constitution_accepted_at.
+- Shares: unit price `share_unit_kobo` (default ₦10,000), window `share_months` (default 6) from max(joined_on, 2027-01-01). `sharesStatus()` in core; `memberShares()` / `savingsTotal()` in data. Admin: approve/reject share receipts (Receipts page), record cash shares, take 1 unit from savings (member page; method `savings` lowers her total).
+- Settings: registration fee + account (defaults: ₦2,000, Strong Women Network, Moniepoint MFB), share unit, share months, constitution link.
+- `START_MONTH = '2027-01'` (core): `trackingMonth()` replaces the current month everywhere; nothing before January 2027 is due, shown in the chart or selectable.
 
 ## Tables (`db/schema.sql`)
 

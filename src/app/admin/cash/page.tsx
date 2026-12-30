@@ -1,13 +1,13 @@
 import { q } from '@/lib/db';
-import { naira, lagosMonth, lagosDate, addMonths, monthLabel } from '@/lib/core';
+import { naira, START_MONTH, trackingMonth, lagosDate, addMonths, monthLabel } from '@/lib/core';
 import { recordCash } from '../actions';
 import { Flash } from '@/components/Flash';
 
 export default async function Cash({ searchParams }: { searchParams: { msg?: string; err?: string } }) {
   const members = await q<{ id: number; member_no: string; full_name: string; plan_kobo: string | null }>(
     'SELECT m.id, m.member_no, m.full_name, p.amount_kobo AS plan_kobo FROM members m LEFT JOIN plans p ON p.id = m.plan_id WHERE m.active ORDER BY m.member_no');
-  const cur = lagosMonth();
-  const months = Array.from({ length: 12 }, (_, i) => addMonths(cur, -i));
+  const cur = trackingMonth();
+  const months = Array.from({ length: 12 }, (_, i) => addMonths(cur, -i)).filter((m) => m >= START_MONTH);
   return (
     <>
       <Flash sp={searchParams} />

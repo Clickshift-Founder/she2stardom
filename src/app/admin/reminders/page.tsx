@@ -1,11 +1,11 @@
 import { monthBoard } from '@/lib/data';
-import { lagosMonth, monthLabel, naira, whatsappLink, displayPhone, dueDate } from '@/lib/core';
+import { trackingMonth, monthLabel, naira, whatsappLink, displayPhone, dueDate } from '@/lib/core';
 import { getSettings } from '@/lib/settings';
 import { sendReminders } from '../actions';
 import { Flash } from '@/components/Flash';
 
 export default async function Reminders({ searchParams }: { searchParams: { msg?: string; err?: string } }) {
-  const month = lagosMonth();
+  const month = trackingMonth();
   const [board, s] = await Promise.all([monthBoard(month), getSettings()]);
   const unpaid = board.filter((b) => b.status === 'unpaid');
   const due = new Date(dueDate(month, s.due_day) + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });

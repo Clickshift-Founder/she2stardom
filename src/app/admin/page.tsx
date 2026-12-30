@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Coins, PiggyBank, Users, ReceiptText, CheckCircle2, Clock3, XCircle, AlertTriangle, PhoneOff, Layers, KeyRound, Activity, TrendingUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Coins, PiggyBank, Users, ReceiptText, CheckCircle2, Clock3, XCircle, AlertTriangle, PhoneOff, Layers, KeyRound, Activity, TrendingUp, UserPlus, Gem } from 'lucide-react';
 import { monthBoard, totals, collectionsByMonth, recentActivity, attention } from '@/lib/data';
-import { lagosMonth, addMonths, monthLabel, naira } from '@/lib/core';
+import { START_MONTH, trackingMonth, addMonths, monthLabel, naira } from '@/lib/core';
 import { CollectionsChart } from '@/components/CollectionsChart';
 
 const ago = (ms: string) => {
@@ -13,8 +13,8 @@ const ago = (ms: string) => {
 const words = (a: string) => a.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 export default async function AdminHome({ searchParams }: { searchParams: { m?: string } }) {
-  const cur = lagosMonth();
-  const month = /^\d{4}-\d{2}$/.test(searchParams.m || '') ? searchParams.m! : cur;
+  const cur = trackingMonth();
+  const month = /^\d{4}-\d{2}$/.test(searchParams.m || '') && searchParams.m! >= START_MONTH ? searchParams.m! : cur;
   const [board, t, chart, log, att] = await Promise.all([monthBoard(month), totals(month), collectionsByMonth(month), recentActivity(), attention()]);
   const groups = { paid: board.filter((b) => b.status === 'paid'), pending: board.filter((b) => b.status === 'pending'), unpaid: board.filter((b) => b.status === 'unpaid') };
   const pct = board.length ? Math.round((groups.paid.length / board.length) * 100) : 0;
@@ -26,7 +26,9 @@ export default async function AdminHome({ searchParams }: { searchParams: { m?: 
     paid: { title: 'Paid', Icon: CheckCircle2, tone: 'text-ok bg-ok-soft' },
   } as const;
   const todo = [
+    att.registrations > 0 && { href: '/admin/registrations', Icon: UserPlus, text: `${att.registrations} new registration${att.registrations === 1 ? '' : 's'} to confirm`, tone: 'bg-ok-soft text-ok' },
     t.pending > 0 && { href: '/admin/receipts', Icon: ReceiptText, text: `${t.pending} receipt${t.pending === 1 ? '' : 's'} waiting for you`, tone: 'bg-rose/10 text-berry' },
+    att.pastDeadline > 0 && { href: '/admin/members?f=shares', Icon: Gem, text: `${att.pastDeadline} member${att.pastDeadline === 1 ? ' is' : 's are'} past the shares window with no shares`, tone: 'bg-gold-soft text-warn' },
     att.placeholders > 0 && { href: '/admin/members', Icon: PhoneOff, text: `${att.placeholders} member${att.placeholders === 1 ? ' needs' : 's need'} a real phone number`, tone: 'bg-bad-soft text-bad' },
     att.noPlan > 0 && { href: '/admin/members', Icon: Layers, text: `${att.noPlan} member${att.noPlan === 1 ? ' has' : 's have'} no plan, so cannot pay`, tone: 'bg-warn-soft text-warn' },
     att.neverSigned > 0 && { href: '/admin/reminders', Icon: KeyRound, text: `${att.neverSigned} member${att.neverSigned === 1 ? ' has' : 's have'} not signed in yet`, tone: 'bg-lilac text-plum' },
@@ -40,7 +42,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { m?: 
           <h1 className="h1">{monthLabel(month)}</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Link aria-label="Previous month" className="grid h-12 w-12 place-items-center rounded-full bg-white text-plum shadow-soft no-underline" href={`/admin?m=${addMonths(month, -1)}`}><ChevronLeft /></Link>
+          {month > START_MONTH ? <Link aria-label="Previous month" className="grid h-12 w-12 place-items-center rounded-full bg-white text-plum shadow-soft no-underline" href={`/admin?m=${addMonths(month, -1)}`}><ChevronLeft /></Link> : <span className="h-12 w-12" aria-hidden="true" />}
           {month < cur
             ? <Link aria-label="Next month" className="grid h-12 w-12 place-items-center rounded-full bg-white text-plum shadow-soft no-underline" href={`/admin?m=${addMonths(month, 1)}`}><ChevronRight /></Link>
             : <span className="grid h-12 place-items-center rounded-full bg-white px-4 text-sm font-bold text-berry shadow-soft">This month</span>}

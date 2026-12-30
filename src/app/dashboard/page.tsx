@@ -75,7 +75,7 @@ export default async function Dashboard() {
       )}
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <Tile title="Shares" tone="bg-lilac" icon={<Gem size={22} className="text-plum" />}>{d.m.shares_bought ? 'Bought' : 'Not Bought'}</Tile>
+        <Tile title="Shares" tone="bg-lilac" icon={<Gem size={22} className="text-plum" />}>{d.shares.paidUnits} of {d.shares.units}<span className="block text-base font-semibold text-ink/70">{d.shares.units === 1 ? 'unit' : 'units'} paid</span></Tile>
         <Tile title="My Monthly Plan" tone="bg-blush" icon={<Wallet size={22} className="text-berry" />}>
           {d.m.plan_kobo ? <>{naira(d.m.plan_kobo)}<span className="block text-base font-semibold text-ink/70">{d.m.plan_name}</span></> : <span className="text-lg">Not assigned yet</span>}
         </Tile>
@@ -84,6 +84,24 @@ export default async function Dashboard() {
         </Tile>
         <Tile title="Months in a row" tone="bg-ok-soft" icon={<Flame size={22} className="text-ok" />}>{d.streak} {d.streak === 1 ? 'month' : 'months'}</Tile>
       </div>
+
+      {/* Shares: every member must buy at least one unit; the bonus needs one within the first months */}
+      <section className="card rise mt-5 overflow-hidden p-0" aria-labelledby="shares">
+        <div className="bg-gradient-to-br from-gold-soft to-blush p-5">
+          <p className="eyebrow flex items-center gap-2"><Gem size={16} /> My shares</p>
+          <h2 id="shares" className="h2 mt-1">{d.shares.units} {d.shares.units === 1 ? 'unit' : 'units'} · {naira(d.shares.totalKobo)}</h2>
+          <p className="mt-1 text-base muted">One unit is {naira(d.shares.unitKobo)}. Paid: {naira(d.shares.paidKobo)}{d.shares.remainingKobo > 0 && <> · Left to pay: <strong className="text-plum">{naira(d.shares.remainingKobo)}</strong></>}</p>
+        </div>
+        <div className="space-y-3 p-5 text-lg">
+          {d.shares.bonus === 'not yet' && <p className="alert-warn"><CalendarClock className="mt-0.5 shrink-0 text-warn" /> <span>Buy at least one unit by <strong>{fmtShort(d.shares.deadline)}</strong> to get the bonus from the share capital. After that date there is no bonus, and one unit will be taken from your savings.</span></p>}
+          {d.shares.bonus === 'on track' && <p className="alert-ok"><CheckCircle2 className="mt-0.5 shrink-0 text-ok" /> <span>You will share in the share-capital bonus.{d.shares.remainingUnits > 0 && <> Pay for the rest of your units by {fmtShort(d.shares.deadline)}.</>}</span></p>}
+          {d.shares.bonus === 'missed' && <p className="alert-bad"><XCircle className="mt-0.5 shrink-0 text-bad" /> <span>Your first {d.s.share_months} months have passed without shares, so there is no bonus, and one unit will be taken from your savings.</span></p>}
+          {d.shares.pending
+            ? <p className="alert-warn"><Clock3 className="mt-0.5 shrink-0 text-warn" /> <span>Your share receipt ({naira(d.shares.pending.amount_kobo)}) is waiting for confirmation.</span></p>
+            : d.shares.remainingUnits > 0 && <Link href="/shares" className="btn-primary btn-big"><Gem size={22} /> PAY FOR SHARES</Link>}
+          {d.shares.remainingUnits === 0 && !d.shares.pending && <Link href="/shares" className="btn-secondary w-full">Buy more units</Link>}
+        </div>
+      </section>
 
       {/* Loans: progress now, the feature later */}
       <section className="card rise mt-5" aria-labelledby="loan">

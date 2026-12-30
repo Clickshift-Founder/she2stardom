@@ -5,8 +5,8 @@ import { sniffMime } from './core';
 export const MAX_UPLOAD = 3 * 1024 * 1024;
 
 /** Checks the real file type from its bytes (not the name the phone gave it) and stores it. Returns the file id. */
-export async function storeFile(c: PoolClient, file: File | null, ownerId: number | null, opts: { imagesOnly?: boolean } = {}): Promise<{ id?: number; error?: string }> {
-  if (!file || file.size === 0) return { error: 'Please choose a photo or PDF of your receipt.' };
+export async function storeFile(c: PoolClient, file: File | null, ownerId: number | null, opts: { imagesOnly?: boolean; what?: string } = {}): Promise<{ id?: number; error?: string }> {
+  if (!file || file.size === 0) return { error: opts.imagesOnly ? `Please choose a photo for ${opts.what || 'your receipt'}.` : `Please choose a photo or PDF of ${opts.what || 'your receipt'}.` };
   if (file.size > MAX_UPLOAD) return { error: 'This file is too large (over 3 MB). Please take a screenshot instead.' };
   const buf = new Uint8Array(await file.arrayBuffer());
   const mime = sniffMime(buf);

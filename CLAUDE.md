@@ -33,6 +33,9 @@ Built by Emmanuel Ohanwe (ClickShift) for the cooperative's founder.
   (`wa.me` links with the text ready). No paid SMS/WhatsApp API in phase 1.
 - **Admins are members with `role = 'admin'`.** The first admin is created with `scripts/make-admin.mjs`; after that,
   admins promote others in Members → Edit. Every admin action is written to `admin_actions`.
+- **Tracking starts January 2027 (founder, 2026-12-30):** `START_MONTH` in core.ts; use `trackingMonth()`, never `lagosMonth()`, for "this month".
+- **Two ways to become a member (founder, 2026-12-30):** the admin adds her, or she fills the form at `/` → `/join`, pays the registration fee, sends the receipt on WhatsApp, and an admin confirms on Registrations. Nobody signs in before confirmation.
+- **Every member must buy shares (founder, 2026-12-30):** ₦10,000 a unit, she chooses how many; at least one within 6 months of joining earns the share-capital bonus; after that no bonus and one unit is taken from her savings (an admin presses the button; never automatic).
 - **Months are Lagos months** (`lagosMonth()`), stored as `YYYY-MM`. Loan eligibility = the setting `loan_min_months`
   (default 6) months in a row with an approved payment (`consecutiveMonths`).
 

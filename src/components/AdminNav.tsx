@@ -2,15 +2,16 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, ReceiptText, Users, Banknote, BellRing, Megaphone, Layers, Settings, FileSpreadsheet, Menu, X, Home, LogOut } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, Users, Banknote, BellRing, Megaphone, Layers, Settings, FileSpreadsheet, Menu, X, Home, LogOut, UserPlus } from 'lucide-react';
 
 const GROUPS = [
   { title: 'Money', links: [
     { href: '/admin', label: 'Overview', Icon: LayoutDashboard },
-    { href: '/admin/receipts', label: 'Receipts', Icon: ReceiptText, badge: true },
+    { href: '/admin/receipts', label: 'Receipts', Icon: ReceiptText, badge: 'receipts' as const },
     { href: '/admin/cash', label: 'Record cash', Icon: Banknote },
   ] },
   { title: 'People', links: [
+    { href: '/admin/registrations', label: 'Registrations', Icon: UserPlus, badge: 'regs' as const },
     { href: '/admin/members', label: 'Members', Icon: Users },
     { href: '/admin/reminders', label: 'Reminders', Icon: BellRing },
     { href: '/admin/announcements', label: 'Announcements', Icon: Megaphone },
@@ -21,7 +22,8 @@ const GROUPS = [
   ] },
 ];
 
-function Links({ pending, onGo }: { pending: number; onGo?: () => void }) {
+type Counts = { receipts: number; regs: number };
+function Links({ counts, onGo }: { counts: Counts; onGo?: () => void }) {
   const path = usePathname();
   return (
     <div className="space-y-6">
@@ -36,7 +38,7 @@ function Links({ pending, onGo }: { pending: number; onGo?: () => void }) {
                   <Link href={href} onClick={onGo} aria-current={on ? 'page' : undefined}
                     className={`flex min-h-[48px] items-center gap-3 rounded-2xl px-3 text-base font-semibold no-underline transition ${on ? 'bg-white text-plum-dark shadow-soft' : 'text-white/85 hover:bg-white/10'}`}>
                     <Icon size={20} className={on ? 'text-berry' : ''} /> <span className="flex-1">{label}</span>
-                    {badge && pending > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-rose px-1.5 text-sm font-bold text-white">{pending}</span>}
+                    {badge && counts[badge] > 0 && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-rose px-1.5 text-sm font-bold text-white">{counts[badge]}</span>}
                   </Link>
                 </li>
               );
@@ -67,7 +69,8 @@ function Footer({ name }: { name: string }) {
 }
 
 /** Kobocent-/ops-style admin chrome: fixed sidebar on wide screens; top bar + slide-out drawer on phones. */
-export function AdminChrome({ pending, name, children }: { pending: number; name: string; children: React.ReactNode }) {
+export function AdminChrome({ counts, name, children }: { counts: Counts; name: string; children: React.ReactNode }) {
+  const pending = counts.receipts + counts.regs;
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
@@ -82,7 +85,7 @@ export function AdminChrome({ pending, name, children }: { pending: number; name
       {/* desktop sidebar */}
       <aside className="hero-bg fixed inset-y-0 left-0 z-30 hidden w-72 flex-col gap-8 overflow-y-auto p-5 lg:flex">
         {brand}
-        <nav aria-label="Admin" className="flex-1"><Links pending={pending} /></nav>
+        <nav aria-label="Admin" className="flex-1"><Links counts={counts} /></nav>
         <Footer name={name} />
       </aside>
 
@@ -105,7 +108,7 @@ export function AdminChrome({ pending, name, children }: { pending: number; name
           <div className="flex items-center justify-between pt-3">{brand}
             <button type="button" onClick={() => setOpen(false)} aria-label="Close the menu" className="grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white"><X /></button>
           </div>
-          <nav aria-label="Admin" className="flex-1"><Links pending={pending} onGo={() => setOpen(false)} /></nav>
+          <nav aria-label="Admin" className="flex-1"><Links counts={counts} onGo={() => setOpen(false)} /></nav>
           <Footer name={name} />
         </aside>
       </div>
