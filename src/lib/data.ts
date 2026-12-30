@@ -52,3 +52,33 @@ export async function totals(month: string) {
 export async function logAdmin(adminId: number, action: string, target: string | null, detail?: string) {
   await q('INSERT INTO admin_actions (admin_id, action, target, detail, at) VALUES ($1,$2,$3,$4,$5)', [adminId, action, target, detail ?? null, Date.now()]);
 }
+
+/** Admin overview: approved collections per month for the last `n` months (oldest first), and recent admin activity. */
+export async function collectionsByMonth(endMonth: string, n = 6) {
+  const months: string[] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    const [y, m] = endMonth.split('-').map(Number);
+    const d = new Date(Date.UTC(y, m - 1 - i, 1));
+    months.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`);
+  }
+  const rows = await q<{ month: string; kobo: string; payers: string }>(
+    `SELECT month, SUM(amount_kobo) AS kobo, COUNT(DISTINCT member_id) AS payers FROM payments
+      WHERE status = 'approved' AND month = ANY($1) GROUP BY month`, [months]);
+  const by = new Map(rows.map((r) => [r.month, r]));
+  return months.map((m) => ({ month: m, kobo: Number(by.get(m)?.kobo || 0), payers: Number(by.get(m)?.payers || 0) }));
+}
+
+export async function recentActivity(limit = 8) {
+  return q<{ id: string; action: string; target: string | null; detail: string | null; at: string; admin: string | null }>(
+    `SELECT a.id, a.action, a.target, a.detail, a.at, m.full_name AS admin FROM admin_actions a LEFT JOIN members m ON m.id = a.admin_id
+      ORDER BY a.at DESC LIMIT $1`, [limit]);
+}
+
+export async function attention() {
+  const r = await one<{ placeholders: string; no_plan: string; never_signed: string }>(
+    `SELECT COUNT(*) FILTER (WHERE phone LIKE '2347000000%') AS placeholders,
+            COUNT(*) FILTER (WHERE plan_id IS NULL) AS no_plan,
+            COUNT(*) FILTER (WHERE pin_hash IS NULL) AS never_signed
+       FROM members WHERE active`);
+  return { placeholders: Number(r?.placeholders || 0), noPlan: Number(r?.no_plan || 0), neverSigned: Number(r?.never_signed || 0) };
+}

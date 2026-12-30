@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
-import { Shell } from '@/components/Brand';
+import { MessageCircleHeart } from 'lucide-react';
+import { PublicShell } from '@/components/PublicShell';
+import { InstallApp } from '@/components/InstallApp';
 import { currentMember } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { whatsappLink } from '@/lib/core';
@@ -11,15 +13,18 @@ export default async function LoginPage() {
   if (await currentMember()) redirect('/dashboard');
   const s = await getSettings();
   return (
-    <Shell>
-      <h1 className="h1">Sign in</h1>
-      <p className="mt-2 text-lg muted">Members only. Use the phone number the cooperative has for you.</p>
-      <div className="card mt-6"><LoginForm /></div>
-      {s.help_whatsapp && (
-        <a className="btn-secondary btn-big mt-6" href={whatsappLink(s.help_whatsapp, 'Hello, I need help signing in to the She2Stardom app.')} target="_blank" rel="noopener noreferrer">
-          Help: message the admin on WhatsApp
-        </a>
-      )}
-    </Shell>
+    <PublicShell
+      title="Welcome back, sister"
+      intro="Sign in with the phone number the cooperative has for you."
+      after={<>
+        <InstallApp />
+        {s.help_whatsapp && (
+          <a className="btn-secondary btn-big" href={whatsappLink(s.help_whatsapp, 'Hello, I need help signing in to the She2Stardom app.')} target="_blank" rel="noopener noreferrer">
+            <MessageCircleHeart size={22} /> Need help? WhatsApp the admin
+          </a>
+        )}
+      </>}>
+      <LoginForm />
+    </PublicShell>
   );
 }

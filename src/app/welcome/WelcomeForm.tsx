@@ -8,6 +8,7 @@ export function WelcomeForm({ name, needsPin }: { name: string; needsPin: boolea
   return (
     <form action={action} className="space-y-5">
       {s.error && <p role="alert" className="alert-bad">{s.error}</p>}
+      <p className="eyebrow">Step 1 of {needsPin ? 2 : 1}</p>
       <div>
         <label htmlFor="full_name" className="label">Your full name</label>
         <p id="name-help" className="mb-2 muted">Check the spelling. Correct it if anything is wrong.</p>
@@ -15,14 +16,15 @@ export function WelcomeForm({ name, needsPin }: { name: string; needsPin: boolea
       </div>
       {needsPin && (
         <>
+          <p className="eyebrow pt-2">Step 2 of 2</p>
           <div>
             <label htmlFor="pin" className="label">Create a 4-digit PIN</label>
             <p id="pin-help" className="mb-2 muted">You will use this PIN with your phone number every time you sign in. Do not share it.</p>
-            <input id="pin" name="pin" type="password" className="input tracking-[0.5em]" inputMode="numeric" pattern="\d{4}" maxLength={4} autoComplete="new-password" aria-describedby="pin-help" required />
+            <input id="pin" name="pin" type="password" className="input text-2xl tracking-[0.6em]" inputMode="numeric" pattern="\d{4}" maxLength={4} autoComplete="new-password" aria-describedby="pin-help" required />
           </div>
           <div>
             <label htmlFor="pin2" className="label">Type the same PIN again</label>
-            <input id="pin2" name="pin2" type="password" className="input tracking-[0.5em]" inputMode="numeric" pattern="\d{4}" maxLength={4} autoComplete="new-password" required />
+            <input id="pin2" name="pin2" type="password" className="input text-2xl tracking-[0.6em]" inputMode="numeric" pattern="\d{4}" maxLength={4} autoComplete="new-password" required />
           </div>
         </>
       )}

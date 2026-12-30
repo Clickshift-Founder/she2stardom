@@ -20,8 +20,8 @@ export default async function Reminders({ searchParams }: { searchParams: { msg?
           <p className="mt-6 text-lg">Or remind each one on WhatsApp (opens a ready message):</p>
           <table className="table mt-3"><thead><tr><th scope="col">Member</th><th scope="col">Phone</th><th scope="col">Plan</th><th scope="col">WhatsApp</th></tr></thead>
             <tbody>{unpaid.map((b) => (
-              <tr key={b.id}><td>{b.full_name} ({b.member_no})</td><td>{displayPhone(b.phone)}</td><td>{b.plan_kobo ? naira(b.plan_kobo) : '—'}</td>
-                <td><a className="btn-secondary min-h-[44px] px-3 py-2 text-base" target="_blank" rel="noopener noreferrer"
+              <tr key={b.id}><td data-label="Member">{b.full_name} ({b.member_no})</td><td data-label="Phone">{displayPhone(b.phone)}</td><td data-label="Plan">{b.plan_kobo ? naira(b.plan_kobo) : '—'}</td>
+                <td data-label="Remind"><a className="btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"
                   href={whatsappLink(b.phone, `Hello ${b.full_name.split(' ')[0]}, a gentle reminder from She2Stardom Cooperative: your ${b.plan_kobo ? naira(b.plan_kobo) + ' ' : ''}contribution for ${monthLabel(month)} is due by ${due}. Use your Member ID ${b.member_no} as the narration, then upload your receipt in the app. Thank you!`)}>Remind on WhatsApp</a></td></tr>))}</tbody></table>
         </>
       )}

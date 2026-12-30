@@ -54,7 +54,7 @@ export default async function EditMember({ params, searchParams }: { params: { i
           <section className="card"><h2 className="h2">Payments</h2>
             {pays.length === 0 ? <p className="mt-2 muted">None yet.</p> : (
               <table className="table mt-2"><thead><tr><th scope="col">Month</th><th scope="col">Amount</th><th scope="col">How</th><th scope="col">Status</th></tr></thead>
-                <tbody>{pays.map((p) => <tr key={p.id}><td>{monthLabel(p.month)}</td><td>{naira(p.amount_kobo)}</td><td>{p.method === 'cash' ? 'Cash' : 'Transfer'}</td><td>{p.status}{p.receipt_no ? ` · ${p.receipt_no}` : ''}</td></tr>)}</tbody></table>)}
+                <tbody>{pays.map((p) => <tr key={p.id}><td data-label="Month">{monthLabel(p.month)}</td><td data-label="Amount">{naira(p.amount_kobo)}</td><td data-label="How">{p.method === 'cash' ? 'Cash' : 'Transfer'}</td><td data-label="Status">{p.status}{p.receipt_no ? ` · ${p.receipt_no}` : ''}</td></tr>)}</tbody></table>)}
           </section>
         </div>
       </div>

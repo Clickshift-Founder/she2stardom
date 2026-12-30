@@ -21,6 +21,11 @@ Test account (admin): phone 0700 000 1999, date of birth 1 Jan 2000 (`scripts/ad
 Plans: waiting for the founder to confirm whether there are plans; today the admin assigns a plan to each member.
 Vercel runs `vercel-build` = migrate + build, so every deploy applies `db/schema.sql` (needs DATABASE_URL in Vercel).
 
+## 2026-12-30 redesign
+New look (plum/berry/rose/gold, serif headings, icons), phone tab bar, installable app with an "Install the app" card (Android and iPhone),
+offline page, admin console with sidebar/drawer, collections chart, attention panel, activity log, member search and filters.
+Checked at 390 px and 1440 px against a test database; build clean.
+
 ## Next
 1. Get phone numbers (and plans) for the members; add a "Phone number" column to the sheet; import with `--apply`.
 2. Create the Neon database and Vercel project; set `DATABASE_URL` and `SESSION_SECRET`; `npm run migrate`.

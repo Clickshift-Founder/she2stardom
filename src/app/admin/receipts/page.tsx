@@ -57,8 +57,8 @@ export default async function Receipts({ searchParams }: { searchParams: { msg?:
               const text = p.status === 'approved'
                 ? `Hello ${p.full_name.split(' ')[0]}, your She2Stardom contribution of ${naira(p.amount_kobo)} for ${monthLabel(p.month)} is confirmed (receipt ${p.receipt_no}). Thank you!`
                 : `Hello ${p.full_name.split(' ')[0]}, your She2Stardom receipt for ${monthLabel(p.month)} was not accepted: ${p.reject_reason}. Please upload it again in the app.`;
-              return <tr key={p.id}><td>{p.full_name}</td><td>{p.status === 'approved' ? `Approved ${naira(p.amount_kobo)}` : `Rejected: ${p.reject_reason}`}</td>
-                <td><a className="btn-secondary min-h-[44px] px-3 py-2 text-base" href={whatsappLink(p.phone, text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></td></tr>;
+              return <tr key={p.id}><td data-label="Member">{p.full_name}</td><td data-label="Decision">{p.status === 'approved' ? `Approved ${naira(p.amount_kobo)}` : `Rejected: ${p.reject_reason}`}</td>
+                <td data-label="Tell her"><a className="btn-secondary btn-sm" href={whatsappLink(p.phone, text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></td></tr>;
             })}</tbody></table>
         </section>
       )}

@@ -49,3 +49,15 @@ paid_on, method transfer|cash, status pending|approved|rejected, receipt_file_id
 - `npm run vercel-build` (what Vercel runs): migrate, then build.
 - `src/app/error.tsx`: friendly error page instead of a blank one.
 - `npm test`: core rules. `npm run typecheck`. `npm run build`.
+
+## Design and installable app (2026-12-30)
+- Palette in `tailwind.config.ts`: plum, berry, rose, blush, lilac, cream, gold; fonts Plus Jakarta Sans + DM Serif Display (`layout.tsx`).
+  Shared classes in `globals.css` (btn-*, card, input, pill-*, alert-*, hero-bg, soft-bg). Tables become stacked cards under 640 px (`td data-label`).
+- Member pages: `AppShell` (sticky top bar + `BottomNav` tab bar on phones). Sign-in / welcome: `PublicShell` (hero + card).
+- Admin: `AdminChrome` in `components/AdminNav.tsx`: fixed sidebar (lg+), top bar + slide-out drawer on phones.
+  Overview: KPI row, `CollectionsChart` (6 months, `collectionsByMonth`), Needs your attention (`attention()`), Recent activity (`recentActivity()`).
+  Members: search (name, ID, phone) and filter chips (?f=phone|plan|signin).
+- Admins sign in on the same /login page; the Admin button (member pages) and /admin open the console.
+- PWA: `app/manifest.ts`, `public/sw.js` (pages always from the network, offline page `public/offline.html`; static files cached),
+  icons in `public/icons` (192, 512, maskable, apple-touch). `InstallApp` card: Android install prompt; iPhone Share → Add to Home Screen steps;
+  hidden when installed or snoozed for 14 days. Bump `VERSION` in sw.js when the offline page or cached icons change.
