@@ -35,6 +35,12 @@ The migration runs on the next Vercel deploy (`vercel-build`); it fills the ₦2
 
 Sign-in (2026-12-30): a number not found offers Register to join and Speak to the admin on WhatsApp (message names the number typed); a pending registration or a deactivated account says so.
 
+## 2026-12-31 domain
+
+- **www.she2stardom.org is the app's address** (bought on Cloudflare; DNS records grey-cloud, Vercel issues the certificate). she2stardom.org and she2stardom.vercel.app forward to it with a 308 (`src/middleware.ts`, `src/lib/site.ts`); preview deployments are not forwarded.
+- WhatsApp texts (welcome after registration, receipt rejected, reminders) now carry the link; `metadataBase` + Open Graph use it.
+- Anyone who installed the app from the vercel.app address should remove it and add it again from www.she2stardom.org, and sign in once more (the sign-in cookie belongs to the old address).
+
 ## Next
 1. Get phone numbers (and plans) for the members; add a "Phone number" column to the sheet; import with `--apply`.
 2. Create the Neon database and Vercel project; set `DATABASE_URL` and `SESSION_SECRET`; `npm run migrate`.

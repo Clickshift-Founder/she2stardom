@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/site';
 import { q } from '@/lib/db';
 import { naira, regRef, displayPhone, whatsappLink } from '@/lib/core';
 import { getSettings } from '@/lib/settings';
@@ -83,7 +84,7 @@ export default async function Registrations({ searchParams }: { searchParams: { 
           <table className="table mt-3"><thead><tr><th scope="col">Name</th><th scope="col">Decision</th><th scope="col">WhatsApp</th></tr></thead>
             <tbody>{recent.map((r) => {
               const text = r.status === 'approved'
-                ? `Hello ${r.full_name.split(' ')[0]}, welcome to She2Stardom Cooperative! Your registration is confirmed and your Member ID is ${r.member_no}. Sign in to the app with your phone number and date of birth, then create your PIN.`
+                ? `Hello ${r.full_name.split(' ')[0]}, welcome to She2Stardom Cooperative! Your registration is confirmed and your Member ID is ${r.member_no}. Sign in at ${SITE_URL} with your phone number and date of birth, then create your PIN. You can add the app to your phone from there.`
                 : `Hello ${r.full_name.split(' ')[0]}, we could not confirm your She2Stardom registration: ${r.decline_reason}`;
               return <tr key={r.id}><td data-label="Name">{r.full_name}</td><td data-label="Decision">{r.status === 'approved' ? `Member ${r.member_no}` : `Declined: ${r.decline_reason}`}</td>
                 <td data-label="Tell her"><a className="btn-secondary btn-sm" href={whatsappLink(r.phone, text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></td></tr>;

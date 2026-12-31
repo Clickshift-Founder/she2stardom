@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/site';
 import { q } from '@/lib/db';
 import { naira, monthLabel, whatsappLink } from '@/lib/core';
 import { approveReceipt, rejectReceipt, approveShare, rejectShare } from '../actions';
@@ -88,7 +89,7 @@ export default async function Receipts({ searchParams }: { searchParams: { msg?:
             <tbody>{recent.map((p) => {
               const text = p.status === 'approved'
                 ? `Hello ${p.full_name.split(' ')[0]}, your She2Stardom contribution of ${naira(p.amount_kobo)} for ${monthLabel(p.month)} is confirmed (receipt ${p.receipt_no}). Thank you!`
-                : `Hello ${p.full_name.split(' ')[0]}, your She2Stardom receipt for ${monthLabel(p.month)} was not accepted: ${p.reject_reason}. Please upload it again in the app.`;
+                : `Hello ${p.full_name.split(' ')[0]}, your She2Stardom receipt for ${monthLabel(p.month)} was not accepted: ${p.reject_reason}. Please upload it again at ${SITE_URL}.`;
               return <tr key={p.id}><td data-label="Member">{p.full_name}</td><td data-label="Decision">{p.status === 'approved' ? `Approved ${naira(p.amount_kobo)}` : `Rejected: ${p.reject_reason}`}</td>
                 <td data-label="Tell her"><a className="btn-secondary btn-sm" href={whatsappLink(p.phone, text)} target="_blank" rel="noopener noreferrer">Send on WhatsApp</a></td></tr>;
             })}</tbody></table>

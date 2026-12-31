@@ -2,11 +2,15 @@ import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, DM_Serif_Display } from 'next/font/google';
 import './globals.css';
 import { ServiceWorker } from '@/components/ServiceWorker';
+import { SITE_URL } from '@/lib/site';
 
 const sans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 const display = DM_Serif_Display({ subsets: ['latin'], weight: '400', variable: '--font-display', display: 'swap' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', url: SITE_URL, siteName: 'She2Stardom Cooperative', title: 'She2Stardom Cooperative', description: 'By Women, For Women. Savings. Business Trainings. Loans. Health Insurance. Sisterhood. Join at she2stardom.org.' },
   title: 'She2Stardom Cooperative',
   description: 'By Women, For Women. Savings. Business Trainings. Loans. Health Insurance. Sisterhood.',
   applicationName: 'She2Stardom',

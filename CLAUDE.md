@@ -13,6 +13,8 @@ Built by Emmanuel Ohanwe (ClickShift) for the cooperative's founder.
 
 ## Decisions (and why)
 
+- **The address is www.she2stardom.org (2026-12-31). Never change it:** installed apps and their sign-in belong to that address. Old addresses forward to it in `src/middleware.ts`.
+
 - **Sign-in = phone number + date of birth the first time, then phone + 4-digit PIN.** The founder's brief said phone + OTP or
   PIN; Emmanuel decided (2026-12-29) to use the date of birth instead of an OTP: no SMS cost, no SMS provider, and every member's
   date of birth is already on file. Phone alone never signs anyone in. After the PIN exists, the date of birth stops working

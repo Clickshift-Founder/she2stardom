@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/lib/site';
 import { monthBoard } from '@/lib/data';
 import { trackingMonth, monthLabel, naira, whatsappLink, displayPhone, dueDate } from '@/lib/core';
 import { getSettings } from '@/lib/settings';
@@ -22,7 +23,7 @@ export default async function Reminders({ searchParams }: { searchParams: { msg?
             <tbody>{unpaid.map((b) => (
               <tr key={b.id}><td data-label="Member">{b.full_name} ({b.member_no})</td><td data-label="Phone">{displayPhone(b.phone)}</td><td data-label="Plan">{b.plan_kobo ? naira(b.plan_kobo) : '—'}</td>
                 <td data-label="Remind"><a className="btn-secondary btn-sm" target="_blank" rel="noopener noreferrer"
-                  href={whatsappLink(b.phone, `Hello ${b.full_name.split(' ')[0]}, a gentle reminder from She2Stardom Cooperative: your ${b.plan_kobo ? naira(b.plan_kobo) + ' ' : ''}contribution for ${monthLabel(month)} is due by ${due}. Use your Member ID ${b.member_no} as the narration, then upload your receipt in the app. Thank you!`)}>Remind on WhatsApp</a></td></tr>))}</tbody></table>
+                  href={whatsappLink(b.phone, `Hello ${b.full_name.split(' ')[0]}, a gentle reminder from She2Stardom Cooperative: your ${b.plan_kobo ? naira(b.plan_kobo) + ' ' : ''}contribution for ${monthLabel(month)} is due by ${due}. Use your Member ID ${b.member_no} as the narration, then upload your receipt at ${SITE_URL}. Thank you!`)}>Remind on WhatsApp</a></td></tr>))}</tbody></table>
         </>
       )}
     </>
